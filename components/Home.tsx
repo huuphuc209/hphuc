@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AnimatePresence } from "motion/react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
-import { MOVIES, PER, isAnime, loai, tl, type Movie } from "@/lib/movies";
+import { PER, isAnime, loai, tl, type Movie } from "@/lib/movies-core";
 import { LIST_KEY } from "@/lib/storage";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,9 +13,12 @@ import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Logo from "./Logo";
-import Filters, { type Group, type Key } from "./Filters";
+import type { Group, Key } from "./Filters";
 import MovieCard from "./MovieCard";
 import Pager from "./Pager";
+
+/* bộ lọc (kèm thư viện animation) chỉ tải khi mở lần đầu */
+const Filters = dynamic(() => import("./Filters"), { ssr: false });
 
 /* Bốn mục ghim là bộ lọc LOẠI; danh sách Thể loại chỉ hiện thể loại của loại đang chọn */
 const GHIM = ["Phim lẻ", "Phim bộ", "Anime lẻ", "Anime bộ"];
@@ -40,15 +43,22 @@ const norm = (s: unknown) =>
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/đ/g, "d");
 
+/* chuỗi tìm kiếm của mỗi phim chỉ tính một lần */
+const texts = new WeakMap<Movie, string>();
+const textOf = (m: Movie) => {
+  let t = texts.get(m);
+  if (t === undefined) {
+    t = norm([m.title, m.orig.join(" "), loai(m), m.note, m.country, m.year, m.genres.join(" ")].join(" "));
+    texts.set(m, t);
+  }
+  return t;
+};
+
 function match(m: Movie, s: State, skip: string[] = []) {
   const ty = s.genre.filter((g) => GHIM.includes(g));
   const ge = s.genre.filter((g) => !GHIM.includes(g));
   const q = norm(s.q.trim());
-  if (
-    q &&
-    !norm([m.title, m.orig.join(" "), loai(m), m.note, m.country, m.year, m.genres.join(" ")].join(" ")).includes(q)
-  )
-    return false;
+  if (q && !textOf(m).includes(q)) return false;
   if (!skip.includes("ty") && ty.length && !ty.includes(loai(m))) return false;
   if (!skip.includes("genre") && ge.length && !tl(m).some((g) => ge.includes(g))) return false;
   if (!skip.includes("country") && s.country.length && !s.country.includes(m.country)) return false;
@@ -56,9 +66,9 @@ function match(m: Movie, s: State, skip: string[] = []) {
   return true;
 }
 
-export default function Home({ scope = "all" }: { scope?: Scope }) {
+export default function Home({ movies, scope = "all" }: { movies: Movie[]; scope?: Scope }) {
   /* chỉ lấy phim thuộc trang đang xem; bộ lọc (thể loại, năm, quốc gia) tính trên tập này */
-  const base = scope === "phim" ? MOVIES.filter((m) => !isAnime(m)) : scope === "anime" ? MOVIES.filter(isAnime) : MOVIES;
+  const base = scope === "phim" ? movies.filter((m) => !isAnime(m)) : scope === "anime" ? movies.filter(isAnime) : movies;
   const sp = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -78,7 +88,8 @@ export default function Home({ scope = "all" }: { scope?: Scope }) {
     KEYS.forEach((k) => n[k].length && u.set(k, n[k].join("|")));
     if (p > 1) u.set("p", String(p));
     const qs = u.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    /* đổi địa chỉ ngay trên trình duyệt, không điều hướng lại mỗi lần gõ */
+    window.history.replaceState(null, "", qs ? `${pathname}?${qs}` : pathname);
   };
 
   const matched = base.filter((m) => match(m, s));
@@ -162,7 +173,7 @@ export default function Home({ scope = "all" }: { scope?: Scope }) {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-border/70 bg-background/70 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-border/70 bg-background/95 pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
           <Link href="/" className="flex items-center gap-2.5" aria-label="Kho Phim - Trang chủ">
             <Logo className="size-9" />
@@ -248,11 +259,9 @@ export default function Home({ scope = "all" }: { scope?: Scope }) {
         </div>
 
         <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4">
-          <AnimatePresence mode="popLayout">
-            {page.map((m, i) => (
-              <MovieCard key={m.id} m={m} index={i} />
-            ))}
-          </AnimatePresence>
+          {page.map((m, i) => (
+            <MovieCard key={m.id} m={m} index={i} />
+          ))}
           {!page.length && (
             <div className="col-span-full py-20 text-center text-muted-foreground">Không có phim nào khớp bộ lọc.</div>
           )}

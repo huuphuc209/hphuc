@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Home from "@/components/Home";
+import { CARDS } from "@/lib/movies";
 
 export const metadata: Metadata = { title: "Phim - Kho Phim" };
 
 export default function Page() {
   return (
     <Suspense fallback={null}>
-      <Home scope="phim" />
+      <Home movies={CARDS} scope="phim" />
     </Suspense>
   );
 }

@@ -64,6 +64,8 @@ export const toMovie = (id: string, p: PhimInput): Movie => ({
 /* giúp trình soạn code gợi ý tên các trường */
 export const phim = (p: PhimInput) => p;
 
+export const PER = 8; /* số phim mỗi trang */
+
 /* Địa chỉ xem phim: phim 1 tập → /phim/<mã>/xem-phim ; phim nhiều tập → /phim/<mã>/tap-N */
 export const epSeg = (m: Movie, i: number) => (m.eps.length < 2 ? "xem-phim" : `tap-${i + 1}`);
 export const epHref = (m: Movie, i: number) => `/phim/${m.id}/${epSeg(m, i)}`;

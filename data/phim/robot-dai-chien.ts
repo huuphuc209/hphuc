@@ -6,7 +6,7 @@ export default phim({
   nam: 2007,
   quocGia: "Mỹ",
   theLoai: "Action/Sci-Fi/Adventure",
-  poster: "https://image.tmdb.org/t/p/w500/",
+  poster: "https://m.media-amazon.com/images/M/MV5BZjM3ZDA2YmItMzhiMi00ZGI3LTg3ZGQtOTk3Nzk0MDY0ZDZhXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg/",
   tap: `
 https://player.abyssplayer.com/EZhUUUM9E
 `,

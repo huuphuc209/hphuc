@@ -3,10 +3,9 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
 import { Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { epHref, loai, tl, type Movie } from "@/lib/movies";
+import { epHref, loai, tl, type Movie } from "@/lib/movies-core";
 import { getL, getW } from "@/lib/storage";
 
 export default function MovieCard({ m, index }: { m: Movie; index: number }) {
@@ -22,14 +21,9 @@ export default function MovieCard({ m, index }: { m: Movie; index: number }) {
   }, [m.id, m.eps.length]);
 
   return (
-    <motion.div
-      className="group min-w-0"
-      layout="position"
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.96 }}
-      transition={{ duration: 0.28, delay: Math.min(index, 8) * 0.04 }}
-      whileHover={{ y: -4 }}
+    <div
+      className="group min-w-0 animate-in fade-in-0 slide-in-from-bottom-4 fill-mode-both duration-300 transition-[translate] hover:-translate-y-1"
+      style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
     >
       <Link
         href={epHref(m, prog.k)}
@@ -42,6 +36,7 @@ export default function MovieCard({ m, index }: { m: Movie; index: number }) {
             src={m.poster}
             alt=""
             loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setBad(true)}
             className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -67,6 +62,6 @@ export default function MovieCard({ m, index }: { m: Movie; index: number }) {
           </p>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }

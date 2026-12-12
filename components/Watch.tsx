@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -12,8 +11,6 @@ import type { Movie } from "@/lib/movies-core";
 import { epHref, loai, tl } from "@/lib/movies-core";
 import { LIST_KEY, SERVER_KEY, getW, setL, setW } from "@/lib/storage";
 import { cn } from "@/lib/utils";
-
-const MotionLink = motion.create(Link);
 
 /* phim nhiều hơn số tập này mới hiện ô tìm tập */
 const FIND_OVER = 13;
@@ -104,12 +101,7 @@ export default function Watch({ movie: m, cur }: { movie: Movie; cur: number }) 
   const info = [m.year, m.country, n > 1 ? m.eps[cur].name : "", m.note].filter(Boolean).join(" · ");
 
   return (
-    <motion.div
-      className="mx-auto max-w-5xl px-4 py-5 pt-[max(1.25rem,env(safe-area-inset-top))]"
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-    >
+    <div className="mx-auto max-w-5xl animate-in fade-in-0 px-4 py-5 pt-[max(1.25rem,env(safe-area-inset-top))] duration-300">
       <Link
         href="/"
         onClick={back}
@@ -119,18 +111,9 @@ export default function Watch({ movie: m, cur }: { movie: Movie; cur: number }) 
       </Link>
 
       <div className="relative aspect-video overflow-hidden rounded-2xl border border-border bg-black shadow-2xl shadow-black/60">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={`${cur}-${pick}`}
-            className="grid size-full place-items-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-          >
-            <Embed url={sv[pick]?.url || ""} title={m.title} id={m.id} />
-          </motion.div>
-        </AnimatePresence>
+        <div key={`${cur}-${pick}`} className="grid size-full place-items-center">
+          <Embed url={sv[pick]?.url || ""} title={m.title} id={m.id} />
+        </div>
       </div>
 
       {svLen > 1 && (
@@ -179,9 +162,10 @@ export default function Watch({ movie: m, cur }: { movie: Movie; cur: number }) 
           {!found.length && <p className="mt-5 text-sm text-muted-foreground">Không tìm thấy tập nào.</p>}
           <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2">
             {found.map(({ ep, i }) => (
-              <MotionLink
+              <Link
                 key={i}
                 href={epHref(m, i)}
+                prefetch={false}
                 aria-current={i === cur ? "page" : undefined}
                 className={cn(
                   buttonVariants({ variant: "outline" }),
@@ -189,18 +173,13 @@ export default function Watch({ movie: m, cur }: { movie: Movie; cur: number }) 
                   i === cur && "border-primary font-bold text-primary",
                   i !== cur && done.includes(i) && "text-muted-foreground",
                 )}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2, delay: Math.min(i, 20) * 0.015 }}
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.97 }}
               >
                 {ep.name}
-              </MotionLink>
+              </Link>
             ))}
           </div>
         </>
       )}
-    </motion.div>
+    </div>
   );
 }

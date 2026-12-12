@@ -13,7 +13,7 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@animate-ui/react": "latest",
+    "@animate-ui/react": "^2.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.468.0",
