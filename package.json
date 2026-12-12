@@ -3,6 +3,10 @@
   "version": "2.0.0",
   "private": true,
   "scripts": {
+    "kho": "node scripts/kho.mjs",
+    "them": "node scripts/kho.mjs",
+    "predev": "node scripts/kho.mjs",
+    "prebuild": "node scripts/kho.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

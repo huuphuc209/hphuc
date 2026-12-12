@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MOVIES, epIndex, epSeg, findMovie } from "@/lib/movies";
-import { nameOf } from "@/lib/links";
 import Watch from "@/components/Watch";
 
 export const dynamicParams = false;
@@ -15,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const m = findMovie(id);
   const i = m ? epIndex(m, tap) : -1;
   if (!m || !m.eps[i]) return { title: "Kho Phim" };
-  return { title: m.title + (m.eps.length > 1 ? " - " + nameOf(m, i) : "") + " - Kho Phim" };
+  return { title: m.title + (m.eps.length > 1 ? " - " + m.eps[i].name : "") + " - Kho Phim" };
 }
 
 export default async function Page({ params }: Props) {

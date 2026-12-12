@@ -19,5 +19,21 @@ Lệnh này đổi `import ... from "radix-ui"` thành primitive của Animate U
 Thêm component khác: `npx shadcn@latest add <tên>` (ví dụ `sonner`, `tooltip`).
 
 ## Thêm phim
-1. `data/kho/1.ts`: thêm `M('Tên phim', 2024, 'Nhật Bản', 'Anime/Comedy', 12, 'https://poster.jpg', ['Tên gốc'])`
-2. `data/links.ts`: thêm `"ma-phim": [ ...link từng tập... ]`
+Mỗi phim là một file trong `data/phim/`, tên file theo tên phim (cũng là địa chỉ `/phim/<tên-file>`).
+
+```bash
+npm run them -- "Tên phim 1" "Tên phim 2"
+```
+
+Mở file vừa tạo, điền thông tin và dán link vào `tap`, mỗi dòng một tập:
+
+```
+https://link-tap-1
+Vietsub=https://link-a | Thuyết minh=https://link-b
+Tập đặc biệt :: https://link-tap-3
+-
+```
+
+- `|` ngăn các server, `::` đặt tên tập, `-` là tập chưa có link.
+- Phim có `ngayThem` mới hơn đứng trước.
+- Chép, xoá hoặc đổi tên file bằng tay thì chạy `npm run kho` (`npm run dev` và `npm run build` tự chạy).

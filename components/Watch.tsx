@@ -9,7 +9,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { Movie } from "@/lib/movies-core";
 import { epHref, loai, tl } from "@/lib/movies-core";
-import { nameOf, serversOf } from "@/lib/links";
 import { LIST_KEY, SERVER_KEY, getW, setL, setW } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +20,7 @@ function Embed({ url, title, id }: { url: string; title: string; id: string }) {
       <p className="p-4 text-center text-sm text-muted-foreground">
         Tập này chưa có link phim.
         <br />
-        Dán link vào <code className="text-foreground">data/links.ts</code> (mã phim: <code className="text-foreground">{id}</code>).
+        Dán link vào <code className="text-foreground">data/phim/{id}.ts</code>.
       </p>
     );
   if (/\.(mp4|webm|ogg)(\?|#|$)/i.test(url)) return <video src={url} controls playsInline className="size-full bg-black" />;
@@ -40,7 +39,7 @@ function Embed({ url, title, id }: { url: string; title: string; id: string }) {
 export default function Watch({ movie: m, cur }: { movie: Movie; cur: number }) {
   const router = useRouter();
   const n = m.eps.length;
-  const sv = serversOf(m.id, cur);
+  const sv = m.eps[cur].servers;
   const svLen = sv.length;
   const [pick, setPick] = useState(0);
   const [done, setDone] = useState<number[]>([cur]);
@@ -80,7 +79,7 @@ export default function Watch({ movie: m, cur }: { movie: Movie; cur: number }) 
     } catch {}
   };
 
-  const info = [m.year, m.country, n > 1 ? nameOf(m, cur) : "", m.note].filter(Boolean).join(" · ");
+  const info = [m.year, m.country, n > 1 ? m.eps[cur].name : "", m.note].filter(Boolean).join(" · ");
 
   return (
     <motion.div
@@ -144,7 +143,7 @@ export default function Watch({ movie: m, cur }: { movie: Movie; cur: number }) 
             </div>
           )}
           <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2">
-            {m.eps.map((_, i) => (
+            {m.eps.map((ep, i) => (
               <MotionLink
                 key={i}
                 href={epHref(m, i)}
@@ -161,7 +160,7 @@ export default function Watch({ movie: m, cur }: { movie: Movie; cur: number }) 
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.97 }}
               >
-                {nameOf(m, i)}
+                {ep.name}
               </MotionLink>
             ))}
           </div>
