@@ -7,12 +7,19 @@ import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import type { Movie } from "@/lib/movies-core";
 import { epHref, loai, tl } from "@/lib/movies-core";
 import { LIST_KEY, SERVER_KEY, getW, setL, setW } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 const MotionLink = motion.create(Link);
+
+/* phim nhiều hơn số tập này mới hiện ô tìm tập */
+const FIND_OVER = 13;
+
+const norm = (s: string) =>
+  s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").trim();
 
 function Embed({ url, title, id }: { url: string; title: string; id: string }) {
   if (!url || /^\s*javascript:/i.test(url))
@@ -60,6 +67,21 @@ export default function Watch({ movie: m, cur }: { movie: Movie; cur: number }) 
       setPick(Math.min(+(sessionStorage.getItem(SERVER_KEY) || 0), Math.max(0, svLen - 1)));
     } catch {}
   }, [m.id, cur, svLen]);
+
+  /* tìm tập: gõ số (12) hoặc tên tập; Enter để mở */
+  const [find, setFind] = useState("");
+  useEffect(() => setFind(""), [m.id, cur]);
+  const q = norm(find).replace(/^tap\s*(?=\d)/, "");
+  const isNum = /^\d+$/.test(q);
+  const found = m.eps
+    .map((ep, i) => ({ ep, i }))
+    .filter(({ ep, i }) => !q || (isNum ? String(i + 1).startsWith(String(+q)) : norm(ep.name).includes(q)));
+
+  const go = (e: React.KeyboardEvent) => {
+    if (e.key !== "Enter" || !q || !found.length) return;
+    const hit = (isNum && found.find((x) => x.i + 1 === +q)) || found[0];
+    router.push(epHref(m, hit.i));
+  };
 
   const choose = (k: number) => {
     setPick(k);
@@ -142,8 +164,21 @@ export default function Watch({ movie: m, cur }: { movie: Movie; cur: number }) 
               </Link>
             </div>
           )}
+          {n > FIND_OVER && (
+            <Input
+              type="search"
+              value={find}
+              onChange={(e) => setFind(e.target.value)}
+              onKeyDown={go}
+              enterKeyHint="go"
+              placeholder={`Tìm tập (1–${n})…`}
+              aria-label="Tìm tập"
+              className="mt-5 sm:max-w-xs"
+            />
+          )}
+          {!found.length && <p className="mt-5 text-sm text-muted-foreground">Không tìm thấy tập nào.</p>}
           <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2">
-            {m.eps.map((ep, i) => (
+            {found.map(({ ep, i }) => (
               <MotionLink
                 key={i}
                 href={epHref(m, i)}
