@@ -6,7 +6,7 @@ export default phim({
   nam: 2002,
   quocGia: "Nhật Bản",
   theLoai: "Anime/Action/Adventure/Fantasy",
-  poster: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx20-...",
+  poster: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx20-dE6UHbFFg1A5.jpg",
   tap: `
 1|https://player.abyssplayer.com/XhWoxQRVXE
 2|https://player.abyssplayer.com/rkoActRj1
